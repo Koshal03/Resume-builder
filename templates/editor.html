@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Resume builder{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static',filename='editor.js') }}"></script>{% endblock %}
+{% block content %}
+<div class="top"><div><a class="textlink" href="{{ url_for('resumes.index') }}">{{ icon('arrow-left',15) }} My resumes</a><h1>{{ doc.name }}</h1></div>
+<div class="row"><a class="btn secondary" href="{{ url_for('resumes.view',ident=doc.id) }}">{{ icon('history',16) }} Versions</a>
+<a class="btn secondary" href="{{ url_for('checks.index',kind='ats',resume_id=doc.id) }}">{{ icon('scan-line',16) }} ATS check</a>{{ downloads(doc,true) }}</div></div>
+<div id="editor" data-save="{{ url_for('resumes.save',ident=doc.id) }}" data-revision="{{ doc.revision }}" data-limit="{{ limit }}">
+<script type="application/json" id="schema">{{ schema|tojson }}</script>
+<script type="application/json" id="content">{{ content|tojson }}</script>
+<script type="application/json" id="rules">{{ rules|tojson }}</script>
+<div class="toolbar card row between">
+<div class="row">
+<button id="undo" class="plain" aria-label="Undo" title="Undo">{{ icon('undo-2') }}</button>
+<button id="redo" class="plain" aria-label="Redo" title="Redo">{{ icon('redo-2') }}</button>
+<span id="status" role="status">Saved</span>
+<button class="textlink" id="retry" hidden>Retry</button></div>
+<div class="completion" title="Required fields completed">{{ meter(completion(doc.content)) }}<span id="percent">{{ completion(doc.content) }}% complete</span><button class="plain" data-dialog="completion-help" title="How completion works" aria-label="How completion works">{{ icon('circle-help',16) }}</button></div>
+<label class="row">{{ icon('palette') }}<select id="template" aria-label="Resume template">{{ options(styles,doc.content.template) }}</select></label>
+</div>
+<div class="requirednote">
+<div class="row"><span><b class="required-star">*</b> Required for PDF and DOCX</span><small id="readiness" role="status"></small></div>
+<div id="missing" class="row"></div>
+</div>
+<div class="grid editor">
+<section class="stack">
+<div class="row between"><h2>Resume sections</h2><button class="textlink" data-dialog="add-section">{{ icon('plus',17) }} Add section</button></div>
+<div id="sections" class="stack"></div>
+<button class="secondary" data-dialog="add-section">{{ icon('plus') }} Add section</button>
+</section>
+<section class="preview"><div class="row between"><h2>{{ icon('eye') }} Live preview</h2><small>Page breaks on export</small></div><div id="paper" class="paperbox">{{ paper|safe }}</div></section>
+</div></div>
+<dialog id="completion-help"><div class="stack"><div class="row between"><h2>Resume completion</h2><button class="plain" data-close aria-label="Close">{{ icon('x') }}</button></div><p>Each of the 11 required items counts equally. Fill in all six personal details, including a valid link. Complete your summary, work experience, education, skills and projects. You can list a real internship under work experience.</p><p>Drafts save automatically. You can run an ATS check at any stage. Complete the items marked * to download your resume.</p></div></dialog>
+<dialog id="add-section"><div class="stack"><div class="row between"><h2>Add a section</h2><button class="plain" data-close aria-label="Close">{{ icon('x') }}</button></div><div class="stack" id="choices"></div></div></dialog>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}My resumes{% endblock %}
+{% block content %}
+<div class="top"><div><h1>My resumes</h1><p>{{ docs|length }} saved · Open a resume to review its versions.</p></div>
+<div class="row">{{ newdoc('Try a sample',true) }}{{ newdoc() }}</div></div>
+<div class="grid">
+{% for doc in docs %}
+<article class="card stack">
+<div class="row"><span class="tile">{{ icon('file-text',21) }}</span><div class="grow"><h2><a href="{{ url_for('resumes.view',ident=doc.id) }}">{{ doc.name }}</a></h2><small>{{ doc.content.template }} · Edited {{ date(doc.updated) }}</small></div></div>
+<div class="completion wide">{{ meter(completion(doc.content)) }}{{ completion(doc.content) }}% complete</div>
+<div class="row">
+<a class="btn primary" href="{{ url_for('resumes.edit',ident=doc.id) }}">{{ icon('pencil',16) }} Edit</a>
+<a class="btn secondary" href="{{ url_for('resumes.view',ident=doc.id) }}">{{ icon('history',16) }} View &amp; versions</a>
+</div>
+<div class="row actions">
+<button class="textlink" data-dialog="rename-{{ doc.id }}">Rename</button>
+<form method="post" action="{{ url_for('resumes.manage',ident=doc.id,action='duplicate') }}">{{ csrf() }}<button class="textlink">Duplicate</button></form>
+{% if completion(doc.content)==100 %}{% for ext in ['pdf','docx'] %}<a class="textlink" href="{{ url_for('resumes.export',ident=doc.id,extension=ext) }}" download>{{ icon('download',14) }}{{ ext|upper }}</a>{% endfor %}{% else %}<small>Complete to export</small>{% endif %}
+<form method="post" data-confirm="Delete this resume and all its snapshots? Independent analyses and letters will remain." action="{{ url_for('resumes.manage',ident=doc.id,action='delete') }}">{{ csrf() }}<button class="plain danger" title="Delete resume" aria-label="Delete {{ doc.name }}">{{ icon('trash-2',17) }}</button></form>
+</div>
+<dialog id="rename-{{ doc.id }}"><form class="stack" method="post" action="{{ url_for('resumes.manage',ident=doc.id,action='rename') }}">{{ csrf() }}<h2>Rename resume</h2><label>Resume name<input name="name" value="{{ doc.name }}" required maxlength="130"></label><div class="row"><button class="primary">Save name</button><button class="secondary" type="button" data-close>Cancel</button></div></form></dialog>
+</article>
+{% else %}<article class="card"><h2>No resumes yet</h2><p class="empty">Create a blank resume or try the editable sample.</p></article>{% endfor %}
+</div>
+{% endblock %}

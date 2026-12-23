@@ -1,0 +1,33 @@
+{% macro icon(name, size=19) -%}
+<svg class="icon" width="{{ size }}" height="{{ size }}" aria-hidden="true"><use href="{{ url_for('static',filename='icons.svg') }}#{{ name }}"/></svg>
+{%- endmacro %}
+{% macro brand() %}<a class="brand" href="{{ url_for('account.dashboard') }}"><img src="{{ url_for('static',filename='logo.svg') }}" alt="" width="36" height="36">Resume Builder</a>{% endmacro %}
+{% macro csrf() -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{%- endmacro %}
+{% macro date(time) %}<time datetime="{{ time.isoformat() }}Z">{{ time.strftime('%d %b %Y') }}</time>{% endmacro %}
+{% macro meter(value) %}<span class="meter" role="meter" aria-label="Completion" aria-valuenow="{{ value }}" aria-valuemin="0" aria-valuemax="100"><i style="width:{{ value }}%"></i></span>{% endmacro %}
+{% macro ring(value,caption='out of 100') %}
+<div class="ring" style="--score:{{ value }}%"><div><strong>{{ value }}{% if caption=='match' %}%{% endif %}</strong><small>{{ caption }}</small></div></div>
+{% endmacro %}
+{% macro tags(values, color='') %}
+<div class="tags {{ color }}">{% for value in values %}<span>{{ value }}</span>{% else %}<small>None detected</small>{% endfor %}</div>
+{% endmacro %}
+{% macro newdoc(label='New resume', sample=false) %}
+<form action="{{ url_for('resumes.create') }}" method="post">{{ csrf() }}{% if sample %}<input type="hidden" name="sample" value="1">{% endif %}
+<button class="{{ 'secondary' if sample else 'primary' }}">{{ icon('files' if sample else 'plus') }}{{ label }}</button></form>
+{% endmacro %}
+{% macro options(names, selected) %}
+{% for item in names %}<option {% if item==selected %}selected{% endif %}>{{ item }}</option>{% endfor %}
+{% endmacro %}
+{% macro downloads(doc, editor=false) %}
+{% if editor or completion(doc.content)==100 %}
+{% for ext in ['pdf','docx'] %}<a class="btn {{ 'primary' if ext=='pdf' else 'secondary' }}" href="{{ url_for('resumes.export',ident=doc.id,extension=ext) }}" data-export download>{{ icon('download',16) }} {{ ext|upper }}</a>{% endfor %}
+{% else %}<span class="badge amber">Finish required fields to download</span>{% endif %}
+{% endmacro %}
+{% macro historyrow(item) %}
+{% set frozen=item.kind=='jobs' and not config.JOB_MATCHER_ENABLED %}
+{% if frozen %}<div class="listrow">{% else %}
+<a href="{{ url_for('checks.result',ident=item.id) }}" class="listrow">{% endif %}
+ <span class="tile {{ 'mint' if item.kind=='jobs' else '' }}">{{ icon('target' if item.kind=='jobs' else 'scan-line') }}</span>
+ <span class="grow"><b>{{ item.name }}</b>{{ date(item.updated) }}</span>
+ <strong class="badge {{ 'mint' if item.result.score >= 75 else 'amber' }}">{{ item.result.score }}{{ '%' if item.kind=='jobs' else '/100' }}</strong>{% if frozen %}</div>{% else %}{{ icon('chevron-right',16) }}</a>{% endif %}
+{% endmacro %}

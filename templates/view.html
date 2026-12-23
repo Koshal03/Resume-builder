@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ doc.name }}{% endblock %}
+{% block content %}
+<div class="top"><div><a class="textlink" href="{{ url_for('resumes.index') }}">{{ icon('arrow-left',15) }} My resumes</a><h1>{{ doc.name }}</h1><p>{{ doc.content.template }} · Edited {{ date(doc.updated) }}</p></div>
+<div class="row"><a class="btn secondary" href="{{ url_for('resumes.edit',ident=doc.id) }}">{{ icon('pencil',16) }}Edit</a>{{ downloads(doc) }}</div></div>
+<div class="grid wideleft">
+<div class="paperbox">{{ paper|safe }}</div>
+<div class="stack">
+<article class="card stack"><h2>Resume tools</h2>
+<a class="btn secondary" href="{{ url_for('checks.index',kind='ats',resume_id=doc.id) }}">{{ icon('scan-line') }}Check ATS score</a>
+<a class="btn secondary" href="{{ url_for('checks.index',kind='jobs',resume_id=doc.id) }}">{{ icon('target') }}{{ "Match a job" if config.JOB_MATCHER_ENABLED else "Preview Job Matcher" }}</a></article>
+<article class="card stack"><h2>{{ icon('history') }} Version history</h2><p>Save a snapshot before tailoring this resume. Restoring also saves the current version.</p>
+<form class="stack" method="post" action="{{ url_for('resumes.manage',ident=doc.id,action='snapshot') }}">{{ csrf() }}
+<label>Version name<input name="label" placeholder="Before role edits" maxlength="140"></label><button class="primary">{{ icon('plus') }} Save snapshot</button></form>
+{% for v in versions %}
+<form class="listrow" method="post" action="{{ url_for('resumes.manage',ident=doc.id,action='restore') }}" data-confirm="Restore this version? Your current content will be saved as a snapshot.">{{ csrf() }}<input type="hidden" name="version" value="{{ v.id }}"><div class="grow"><b>{{ v.label }}</b><small>{{ v.content.template }} · {{ date(v.created) }}</small></div><button class="textlink">{{ icon('rotate-ccw',15) }}Restore</button></form>
+{% endfor %}</article></div></div>
+{% endblock %}

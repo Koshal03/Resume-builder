@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Edit letter{% endblock %}
+{% block content %}
+<div class="top"><div><a href="{{ url_for('letters.index') }}" class="textlink">{{ icon('arrow-left',16) }} Cover letters</a><h1>{{ letter.company }}</h1><p>{{ letter.role }}</p></div></div>
+<div class="grid">
+<form method="post" class="card stack" id="letter">{{ csrf() }}
+<label>Letter template<select name="template">{% for name in options_list %}<option data-color="{{ styles[name][0] }}" data-center="{{ styles[name][2] }}" {% if name==letter.template %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+<label>Letter text<textarea name="body" required maxlength="20000" rows="17">{{ letter.body }}</textarea></label>
+<small>Review the draft and add a specific reason for choosing this company. Downloading also saves your changes.</small>
+<div class="row"><button class="primary">Save letter</button>{% for ext in ['pdf','docx'] %}<button name="download" value="{{ ext }}" class="secondary">{{ icon('download',16) }}{{ ext|upper }}</button>{% endfor %}</div>
+</form>
+<section class="stack"><h2>{{ icon('eye') }} Live preview</h2>
+<div class="paperbox"><div class="paper letterpaper"><div id="heading"><div id="sign">{{ letter.contact.name }}</div>{{ [letter.contact.email,letter.contact.phone,letter.contact.location]|select|join('  |  ') }}</div><div class="pre" id="body"></div></div></div>
+</section></div>
+{% endblock %}

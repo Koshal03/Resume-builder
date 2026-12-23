@@ -1,0 +1,38 @@
+{% from 'macros.html' import icon,brand,csrf,date,meter,ring,tags,newdoc,options,downloads,historyrow %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}Workspace{% endblock %} · Resume Builder</title>
+<link rel="icon" href="{{ url_for('static',filename='logo.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='app.css') }}">
+<script defer src="{{ url_for('static',filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</head>
+<body class="{{ 'inside' if current_user.is_authenticated else 'outside' }}">
+{% if current_user.is_authenticated %}
+<header class="mobile">{{ brand() }}<button class="plain" aria-label="Toggle navigation" id="menu">{{ icon('menu',24) }}</button></header>
+<aside id="sidebar">
+{{ brand() }}
+<nav>
+{% set bp=request.blueprint %}
+{% for title,items in [
+('Workspace', [('layout-dashboard','Dashboard',url_for('account.dashboard'),request.endpoint=='account.dashboard'),('files','My resumes',url_for('resumes.index'),bp=='resumes'),('mail','Cover letters',url_for('letters.index'),bp=='letters')]),
+('Tools',[('scan-line','ATS checker',url_for('checks.index',kind='ats'),kind=='ats'),('target','Job matcher',url_for('checks.index',kind='jobs'),kind=='jobs')]),
+('Account',[('settings','Settings',url_for('account.settings'),request.endpoint=='account.settings')])] %}
+<h5>{{ title }}</h5>
+{% for sym,label,url,active in items %}<a href="{{ url }}" {% if active %}aria-current="page"{% endif %}>{{ icon(sym,20) }}{% if label=='Job matcher' and not config.JOB_MATCHER_ENABLED %}<span>Job Matcher<small class="navfuture">For Future Development</small></span>{% else %}{{ label }}{% endif %}</a>{% endfor %}
+{% endfor %}
+</nav>
+<div class="identity"><span class="avatar">{{ current_user.name[0]|upper }}</span><a href="{{ url_for('account.settings') }}" class="grow"><b>{{ current_user.name }}</b><small>{{ current_user.email }}</small></a>
+<form method="post" action="{{ url_for('account.logout') }}">{{ csrf() }}<button class="plain" title="Sign out" aria-label="Sign out">{{ icon('log-out') }}</button></form></div>
+</aside>
+{% endif %}
+<main>
+{% for message in get_flashed_messages() %}<div class="notice">{{ icon('circle-check') }}{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

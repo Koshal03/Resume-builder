@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Job Matcher · For Future Development{% endblock %}
+{% block content %}
+<div class="top previewheading">
+  <div>
+    <div class="row"><h1>Job Matcher</h1><span class="badge future">{{ icon('lock-keyhole',14) }} For Future Development</span></div>
+    <p>This dashboard is read-only. Uploads, keyword checks and job comparisons are disabled.</p>
+  </div>
+</div>
+<div class="grid wideleft locked-matcher">
+  <section class="card stack">
+    <h2>{{ icon('file-text') }} Choose a resume</h2>
+    <div class="row lockedtabs">
+      <button disabled>Upload file</button>
+      <button disabled>My resumes</button>
+      <button disabled>Paste text</button>
+    </div>
+    <div class="drop">{{ icon('cloud-upload',32) }}<b>Resume upload</b><small>PDF or DOCX</small></div>
+    <label>Job title or reference<input disabled placeholder="Data Analyst · Product team"></label>
+    <label>Job description<textarea disabled rows="4" placeholder="Role, responsibilities and required skills"></textarea></label>
+    <label>Custom keywords<textarea disabled rows="2" placeholder="Python, SQL, Power BI, Excel"></textarea></label>
+    <button class="primary" disabled>{{ icon('lock-keyhole',16) }} Match job</button>
+  </section>
+  <div class="stack">
+    <article class="card stack">
+      <h2>{{ icon('target') }} Match overview</h2>
+      <div class="lockedmetric"><strong>—</strong><small>Keyword match</small></div>
+      <div class="listrow between">Matching skills <b>—</b></div>
+      <div class="listrow between">Missing keywords <b>—</b></div>
+      <div class="listrow between">Relevant experience <b>—</b></div>
+    </article>
+    <article class="card">
+      <h2>{{ icon('history') }} Match history</h2>
+      {% for item in history %}{{ historyrow(item) }}
+      {% else %}<p class="empty">No previous job comparisons.</p>{% endfor %}
+    </article>
+  </div>
+</div>
+{% endblock %}

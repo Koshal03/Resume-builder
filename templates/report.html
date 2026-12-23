@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% set ats=kind=='ats' %}
+{% block title %}{{ row.name }}{% endblock %}
+{% block content %}
+<div class="top"><div><a href="{{ url_for('checks.index',kind=kind) }}" class="textlink">{{ icon('arrow-left',16) }} {{ 'ATS checker' if ats else 'Job matcher' }}</a>
+<h1>{{ 'Resume analysis' if ats else row.name }}</h1><p>{{ row.source }} · {{ date(row.updated) }}</p></div>
+<div class="row"><button class="secondary" data-dialog="source">{{ icon('eye') }} View text</button><a class="btn primary" href="{{ url_for('checks.index',kind=kind) }}">{{ icon('plus') }}New {{ 'analysis' if ats else 'match' }}</a></div></div>
+<dialog id="source"><div class="row between"><h2>Saved text</h2><button class="plain" data-close aria-label="Close">{{ icon('x') }}</button></div>
+{% if not ats %}
+{% if row.description %}<h3>Job description</h3><pre>{{ row.description }}</pre>{% endif %}
+{% if a.manual %}<h3>Custom keywords</h3><pre>{{ a.manual|join(', ') }}</pre>{% endif %}
+<h3>Resume</h3>{% endif %}<pre>{{ a.text }}</pre></dialog>
+{% if ats %}
+<div class="grid reportgrid">
+<article class="hero score">
+<h2>{{ icon('scan-line') }} ATS compatibility</h2>
+<div class="scorewrap"><div class="scoreleft">{{ ring(a.score) }}<span class="badge mint">{{ a.label }}</span></div>
+<div class="scores">{% for name,value in a.categories %}<div><div class="row between">{{ name }}<b>{{ value }}%</b></div>{{ meter(value) }}</div>{% endfor %}</div></div>
+</article>
+<article class="card stack profile">
+<h2>{{ icon('user-round') }} Candidate profile</h2>
+<div class="row"><span class="avatar">{{ p.name[0]|upper if p.name else '?' }}</span><div><h2>{{ p.name or 'Name not detected' }}</h2><small>{{ p.title or p.level }}</small></div></div>
+<div>{{ icon('mail',16) }} {{ p.email or 'No email detected' }}</div>
+<div>{{ icon('phone',16) }} {{ p.phone or 'No phone detected' }}</div>
+{% for link in p.links %}<div>{{ icon('link',16) }} {{ link }}</div>{% else %}<div>{{ icon('link',16) }} No profile links detected</div>{% endfor %}
+<div title="{{ p.source }}">{{ icon('briefcase-business',16) }} {{ ('%g'|format(p.years)) ~ ' years · ' ~ p.level if p.years!=none else 'Experience unknown' }}</div>
+<div>{{ icon('graduation-cap',16) }} <span class="pre">{{ p.education or 'Education not detected' }}</span></div>
+<small>{{ p.source }}</small>
+</article>
+</div>
+<div class="grid reportgrid"><div class="stack">
+<article class="card stack"><h2>{{ icon('shapes') }} Skills overview <span class="badge">{{ a.technical|length + a.soft|length }}</span></h2>
+<div><h3>Technical skills</h3>{{ tags(a.technical) }}</div><div><h3>Soft skills</h3>{{ tags(a.soft,'mint') }}</div>
+</article>
+<article class="card stack"><h2>{{ icon('lightbulb') }} Improvement plan</h2>
+{% for part in a.rows if part.tip %}<div class="advice"><h3>{{ part.label }} · {{ part.maximum-part.points }} points available</h3><p>{{ part.tip }}</p></div>
+{% else %}<p>All checks passed. Review the job description next.</p>{% endfor %}
+<h3>Strengths</h3>
+{% for part in a.rows if not part.tip %}<div class="row success">{{ icon('circle-check',16) }}{{ part.evidence }}</div>{% else %}<small>Complete a scoring category to see strengths here.</small>{% endfor %}
+</article>
+<article class="card stack"><h2>{{ icon('gauge') }} How scoring works</h2><p>Points earned across six checks are divided by 120 and rounded to a percentage. Keyword relevance measures recognized skill breadth.{% if config.JOB_MATCHER_ENABLED %} Use Job matcher for a specific posting.{% endif %}</p>
+{% for r in a.rows %}<details><summary>{{ r.label }} · {{ r.points }}/{{ r.maximum }}</summary><p>{{ r.evidence }}</p><small>{{ r.rule }}</small></details>{% endfor %}
+<small>This local heuristic cannot predict an employer’s screening decision.</small></article>
+</div><div class="stack">
+<article class="card"><h2>{{ icon('briefcase-business') }} Suggested roles</h2>
+{% for role in a.roles %}<details class="role"><summary><span class="tile {{ ['','mint','peach','blue',''][loop.index0] }}">{{ icon(role.icon) }}</span><div class="grow"><b>{{ role.title }}</b><small>{{ role.matched|length }} of {{ role.total }} skills</small></div><b class="success">{{ role.score }}%</b>{{ icon('chevron-down',16) }}</summary>
+<div class="stack"><p>{{ role.reason }}</p><div><h3>Matched</h3>{{ tags(role.matched,'mint') }}</div><div><h3>Skills to learn</h3>{{ tags(role.missing,'amber') }}</div>
+<small>Skills {{ role.skills }}/80 · Related study {{ role.edu }}/10 · Experience {{ role.exp }}/10 ({{ role.target }}-year target)</small></div></details>
+{% endfor %}<p class="note">Ranked by skill overlap, field of study and estimated experience. Low scores indicate limited evidence.</p></article>
+<article class="card"><h2>{{ icon('list-checks') }} Section checklist</h2>
+{% for label,found in a.sections.items() %}<div class="listrow between">{{ label }}<span class="{{ 'success' if found else 'muted' }}">{{ icon('circle-check' if found else 'circle-alert',16) }} {{ 'Found' if found else 'Missing' }}</span></div>{% endfor %}</article>
+</div></div>
+{% else %}
+<div class="grid wideleft"><div class="stack">
+<article class="hero"><div class="row">{{ ring(a.score,'match') }}<div class="grow"><h2>Keyword match</h2><p>{{ a.matched|length }} of {{ a.matched|length+a.missing|length }} keywords found in this resume.</p></div></div></article>
+<article class="card stack"><h2>{{ icon('target') }} Keyword comparison</h2>
+<div><h3>Matching skills and terms</h3>{{ tags(a.matched,'mint') }}</div><div><h3>Missing keywords</h3>{{ tags(a.missing,'amber') }}</div>
+<p>{% if a.manual %}{{ 'Detected skills and custom keywords' if row.description else 'Custom keywords only' }}. {% endif %}Each distinct term counts once. Experience is shown separately.</p>
+{% if a.terms %}<small>Literal terms added for a short skill list include {{ a.terms|join(', ') }}.</small>{% endif %}</article>
+<article class="card stack"><h2>{{ icon('briefcase-business') }} Relevant experience</h2>
+<p>{{ a.years if a.years!=none else 'Unknown' }} years detected · {{ a.target ~ ' years mentioned in listing' if a.target else 'No clear year requirement' }}</p>
+{% for line in a.evidence %}<div class="advice">{{ line }}</div>{% else %}<small>No matching lines in recognized experience or project sections.</small>{% endfor %}</article>
+</div><article class="card stack"><h2>{{ icon('lightbulb') }} Recommendations</h2>{% for tip in a.tips %}<div class="advice">{{ tip }}</div>{% endfor %}
+<a class="btn primary" href="{{ url_for('resumes.index') }}">Tailor a resume {{ icon('arrow-right') }}</a></article></div>
+{% endif %}
+<form method="post" action="{{ url_for('checks.delete',ident=row.id) }}" data-confirm="Delete this result and its saved text?">{{ csrf() }}<button class="plain danger">{{ icon('trash-2',16) }} Delete result</button></form>
+{% endblock %}

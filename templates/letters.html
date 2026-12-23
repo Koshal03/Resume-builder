@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Cover letters{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Cover letters</h1><p>Turn a saved resume into an editable letter.</p></div>{{ newdoc() }}</div>
+<div class="grid">
+<article class="card stack"><h2>{{ icon('mail') }} New cover letter</h2>
+{% if docs %}
+<form method="post" class="stack">{{ csrf() }}
+<label>Resume<select name="resume_id" required>{% for doc in docs %}<option value="{{ doc.id }}">{{ doc.name }}</option>{% endfor %}</select></label>
+<label>Company name<input name="company" maxlength="120" required placeholder="Company"></label>
+<label>Job title<input name="role" maxlength="120" required placeholder="Data Analyst"></label>
+<label>Hiring manager (optional)<input name="manager" maxlength="120" placeholder="Full name"></label>
+<label>Template<select name="template">{{ options(options_list,'Modern') }}</select></label>
+<button class="primary">{{ icon('pencil',17) }} Generate letter</button>
+</form>{% else %}<p>Create a resume first so your letter can draw on your skills and projects.</p>{{ newdoc('Try a sample',true) }}{% endif %}</article>
+<article class="card"><h2>Saved letters</h2>
+{% for letter in letters %}<div class="listrow"><span class="tile">{{ icon('mail') }}</span><a class="grow" href="{{ url_for('letters.edit',ident=letter.id) }}"><b>{{ letter.role }} · {{ letter.company }}</b>{{ date(letter.updated) }}</a>
+<form method="post" action="{{ url_for('letters.delete',ident=letter.id) }}" data-confirm="Delete this letter?">{{ csrf() }}<button class="plain danger" title="Delete letter" aria-label="Delete letter">{{ icon('trash-2',16) }}</button></form></div>
+{% else %}<p class="empty">Generated letters will appear here.</p>{% endfor %}</article></div>
+{% endblock %}

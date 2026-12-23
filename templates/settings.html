@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Settings{% endblock %}
+{% macro password(required=true) %}<label>Current password{% if not required %} (when changing email){% endif %}<input type="password" name="current_password" autocomplete="current-password" {% if required %}required{% endif %} maxlength="256"></label>{% endmacro %}
+{% block content %}
+<div class="top"><div><h1>Settings</h1><p>Manage your account and local workspace.</p></div></div>
+<div class="grid">
+<form class="card stack" method="post">{{ csrf() }}<h2>{{ icon('user-round') }} Profile</h2><label>Full name<input name="name" required maxlength="100" value="{{ current_user.name }}"></label>
+<label>Email<input type="email" name="email" required maxlength="180" value="{{ current_user.email }}"></label>{{ password(false) }}
+<button class="primary" name="action" value="profile">Save profile</button></form>
+<form class="card stack" method="post">{{ csrf() }}<h2>{{ icon('settings') }} Preferences</h2>
+<label>Default template<select name="template">{{ options(styles,current_user.default_template) }}</select></label>
+<label class="check"><input name="prefill" type="checkbox" {% if current_user.prefill %}checked{% endif %}>Fill in my name and email on new resumes</label>
+<label class="check"><input name="show_activity" type="checkbox" {% if current_user.show_activity %}checked{% endif %}>Show activity on my dashboard</label>
+<button class="primary" name="action" value="preferences">Save preferences</button></form>
+<form class="card stack" method="post">{{ csrf() }}<h2>{{ icon('lock-keyhole') }} Change password</h2>
+{{ password() }}<label>New password<input name="password" type="password" minlength="10" maxlength="256" autocomplete="new-password" placeholder="At least 10 characters" required></label>
+<button class="secondary" name="action" value="password">Change password</button></form>
+<form class="card stack" method="post" action="{{ url_for('account.export_data') }}">{{ csrf() }}<h2>{{ icon('download') }} Export my data</h2><p>Download a JSON copy of your profile, resumes, versions, letters, activity and analyses. Store it privately.</p>{{ password() }}<button class="secondary">Export JSON</button></form>
+{% for action,title,subtitle in [('clear','Clear workspace','Permanently remove all documents, versions, letters, reports and activity. Keep your account and preferences.'),('delete','Delete account','Permanently remove your account and every record in this workspace. You will be signed out.')] %}
+<form class="card stack dangerzone" method="post" data-confirm="{{ subtitle }}">{{ csrf() }}<h2>{{ icon('trash-2') }} {{ title }}</h2><p>{{ subtitle }}</p>{{ password() }}<label>Type {{ action|upper }} to confirm<input name="confirm" autocomplete="off" pattern="{{ action|upper }}" required></label><button name="action" value="{{ action }}" class="secondary danger">{{ title }}</button></form>
+{% endfor %}
+</div>
+{% endblock %}

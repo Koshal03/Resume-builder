@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Dashboard</h1><p>Welcome back, {{ current_user.name.split()[0] }}. Here’s your workspace.</p></div>{{ newdoc('Create resume') }}</div>
+<div class="stats">
+{% for name,sym,val,unit,tint in [('Total resumes','files',docs|length,'',''),('Avg. completion','chart-no-axes-combined',progress,'%','blue'),('Latest ATS score','scan-line',ats[0].result.score if ats else '—','/100' if ats else '', 'mint'),('Latest job match','target',jobs[0].result.score if jobs else '—','%' if jobs else '','peach')] %}
+<div class="card stat"><div class="row"><span class="tile {{ tint }}">{{ icon(sym) }}</span>{{ name }}</div><strong>{{ val }}<small>{{ unit }}</small></strong>{% if loop.index==2 %}{{ meter(progress) }}{% endif %}</div>
+{% endfor %}
+</div>
+{% if not docs %}
+<div class="hero"><div><h2>Start with a resume</h2><p>Fill in your details or explore an editable sample. You can switch layouts at any time.</p>
+<div class="row">{{ newdoc('Create resume') }}{{ newdoc('Try a sample',true) }}</div></div>
+<div class="smallpaper" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>{{ icon('circle-check',34) }}</span></div>
+</div>
+{% else %}
+<article class="card"><div class="row between"><h2>Recently edited</h2><a class="textlink" href="{{ url_for('resumes.index') }}">View all {{ icon('arrow-right',16) }}</a></div>
+{% for doc in docs[:3] %}<a class="listrow" href="{{ url_for('resumes.edit',ident=doc.id) }}"><span class="tile">{{ icon('file-text') }}</span><div class="grow"><b>{{ doc.name }}</b><small>{{ doc.content.template }} · {{ date(doc.updated) }}</small></div><div class="completion">{{ meter(completion(doc.content)) }}{{ completion(doc.content) }}%</div>{{ icon('pencil',17) }}</a>{% endfor %}
+</article>
+{% endif %}
+<div class="grid">
+{% for name,sym,items,link,empty in [('Recent ATS scores','scan-line',ats,'ats','Check a resume to see your scores here.'),('Recent job matches','target',jobs,'jobs','Match a job description to see results here.' if config.JOB_MATCHER_ENABLED else 'Job Matcher is available in preview only.')] %}
+<article class="card"><div class="row between"><h2>{{ icon(sym) }} {{ name }}</h2><a class="textlink" href="{{ url_for('checks.index',kind=link) }}">{{ 'Preview' if link=='jobs' and not config.JOB_MATCHER_ENABLED else 'View all' if items else 'Open tool' }} {{ icon('arrow-right',16) }}</a></div>
+{% for item in items %}{{ historyrow(item) }}{% else %}<p class="empty">{{ empty }}</p>{% endfor %}</article>
+{% endfor %}
+</div>
+{% if current_user.show_activity %}<article class="card"><h2>{{ icon('activity') }} Recent activity</h2>
+{% for event in activity %}<div class="listrow"><i class="dot"></i><div class="grow">{{ event.action }} <b>{{ event.name }}</b></div>{{ date(event.updated) }}</div>{% else %}<p class="empty">Your edits and checks will appear here.</p>{% endfor %}
+</article>{% endif %}
+{% endblock %}

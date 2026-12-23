@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% set ats=kind=='ats' %}
+{% block title %}{{ 'ATS checker' if ats else 'Job matcher' }}{% endblock %}
+{% block content %}
+<div class="top"><div><h1>{{ 'ATS checker' if ats else 'Job matcher' }}</h1><p>{{ 'Review your resume and discover roles that fit your skills.' if ats else 'Compare your resume with the requirements of a specific job.' }}</p></div>{{ newdoc() }}</div>
+<div class="grid wideleft">
+<form method="post" enctype="multipart/form-data" class="card stack" id="check">{{ csrf() }}
+<h2>{{ icon('file-text') }} Choose a resume</h2>
+<div class="tabs">
+{% for value,label in [('upload','Upload file'),('saved','My resumes'),('paste','Paste text')] %}
+<label><input type="radio" name="source" value="{{ value }}" {% if (value=='saved' and (selected or (not ats and docs))) or (value=='upload' and not selected and (ats or not docs)) %}checked{% endif %}>{{ label }}</label>
+{% endfor %}
+</div>
+<div data-source="upload"><label class="drop">{{ icon('cloud-upload',36) }}<b>Drop a file or click to browse</b><small>PDF or DOCX · Up to 5 MB · 12 PDF pages</small><input type="file" name="resume" id="upload" accept=".pdf,.docx" required></label></div>
+<div data-source="saved">
+{% if docs %}<label>Saved resume<select name="resume_id" required>{% for doc in docs %}<option value="{{ doc.id }}" {% if selected==doc.id %}selected{% endif %}>{{ doc.name }} · {{ doc.content.template }}</option>{% endfor %}</select></label>
+{% else %}<p>No saved resumes. <a class="textlink" href="{{ url_for('resumes.index') }}">Create one</a> or use another source.</p>{% endif %}</div>
+<div data-source="paste"><label>Resume text<textarea rows="8" name="text" placeholder="Paste your resume here, including the headings" minlength="12" maxlength="80000" required></textarea></label></div>
+{% if not ats %}
+<label>Job title or reference (optional)<input name="job" maxlength="150" placeholder="Data Analyst · Product team"></label>
+<label>Job description<textarea name="description" rows="6" maxlength="30000" placeholder="Paste the job listing to detect skills automatically"></textarea></label>
+<label>Custom keywords<textarea name="keywords" rows="3" maxlength="3000" aria-describedby="keyword-help" placeholder="Python, SQL, Power BI, Excel, dbt"></textarea></label>
+<small id="keyword-help">Enter up to 50 keywords separated by commas or new lines. Leave the description blank to check only your list. Fill in both to include detected skills too.</small>
+{% endif %}
+<small>{{ icon('shield-check',15) }} Extracted text and results stay in your local history. Uploaded files are discarded.</small>
+<div id="formerror" role="alert" class="error" hidden></div>
+<button class="primary">{{ icon('scan-line' if ats else 'target') }} {{ 'Analyze resume' if ats else 'Match job' }}</button>
+</form>
+<article class="card"><h2>{{ icon('history') }} {{ 'Analysis' if ats else 'Match' }} history</h2>
+{% for item in history %}{{ historyrow(item) }}{% else %}<p class="empty">Your saved results will appear here.</p>{% endfor %}</article>
+</div>
+{% endblock %}

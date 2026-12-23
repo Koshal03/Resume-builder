@@ -1,0 +1,5 @@
+<div class="paper">
+{% for b in items %}
+<div class="piece {{ b.kind }} {{ b.family }}" style="--size:{{ b.size }};--gap:{{ b.gap }};color:{{ b.fg }};{% if b.bg %}background:{{ b.bg }};padding:.25cqw;{% endif %}{% if b.bold %}font-weight:700;{% endif %}{% if b.rule %}border-bottom:1px solid;margin-bottom:.5cqw;{% endif %}{% if b.center %}text-align:center;{% endif %}">{% if b.href %}<a href="{{ b.href }}" target="_blank" rel="noopener noreferrer">{{ b.value }}</a>{% else %}{{ b.value }}{% endif %}</div>
+{% else %}<div class="paperempty">Add content to preview your resume.</div>{% endfor %}
+</div>
